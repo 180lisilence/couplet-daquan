@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>门联大全</title>
+<style>
+  :root{
+    --bg:#060606;
+    --panel:#100606;
+    --line:#7a1418;
+    --red:#e8333d;
+    --red-bright:#ff4d57;
+    --gold:#f5c26b;
+    --muted:#6b3034;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(120% 90% at 50% 0%, #160708 0%, var(--bg) 55%);
+    color:var(--red);
+    font-family:"STKaiti","KaiTi","Noto Serif SC","SimSun",serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;overflow:hidden;
+  }
+  .top{padding:26px 0 10px;text-align:center}
+  .top .title{font-size:20px;letter-spacing:.5em;color:var(--red-bright);text-indent:.5em}
+  .top .sub{margin-top:6px;font-size:12px;letter-spacing:.2em;color:var(--muted)}
+
+  /* 横批 */
+  .banner{
+    margin:18px 40px 0;padding:12px 26px;
+    border:1px solid var(--gold);border-radius:10px;
+    background:#150a06;
+    box-shadow:0 0 18px rgba(245,194,107,.12) inset;
+  }
+  .banner .heiti{
+    font-size:30px;letter-spacing:.42em;text-indent:.42em;
+    color:var(--gold);font-weight:700;
+  }
+
+  /* 两联 */
+  .couplets{
+    flex:1;display:flex;flex-direction:row-reverse;justify-content:center;
+    align-items:stretch;gap:26px;margin:26px 30px 0;
+  }
+  .strip{
+    width:104px;padding:22px 0;border:1px solid var(--line);border-radius:12px;
+    background:linear-gradient(180deg,#130708,#0b0505);
+    display:flex;justify-content:center;align-items:flex-start;
+    box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 14px rgba(232,51,61,.08) inset;
+  }
+  .strip .text{
+    writing-mode:vertical-rl;letter-spacing:.34em;line-height:1.25;
+    font-size:26px;color:var(--red);font-weight:600;
+  }
+  .strip .tag{
+    position:absolute;bottom:10px;font-size:10px;letter-spacing:.15em;color:var(--muted);
+  }
+  .strip-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+  .strip-wrap .side{margin-top:10px;font-size:11px;letter-spacing:.25em;color:var(--muted)}
+
+  /* 换一副按钮 */
+  .fab{
+    position:fixed;right:22px;bottom:30px;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:14px 22px;border:none;border-radius:999px;cursor:pointer;
+    background:linear-gradient(135deg,#d4171f,#a80f16);
+    color:#fff;font-family:inherit;font-size:16px;letter-spacing:.15em;
+    box-shadow:0 10px 26px rgba(212,23,31,.42);
+  }
+  .fab:active{transform:scale(.96)}
+  .fab .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+
+  .footer{position:fixed;left:0;right:0;bottom:34px;text-align:center;font-size:11px;letter-spacing:.2em;color:var(--muted)}
+
+  /* 切换淡入 */
+  .fade{animation:fade .32s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="title">门联大全</div>
+    <div class="sub">黑底朱红 · 新春纳福</div>
+  </div>
+
+  <div class="banner"><div class="heiti" id="heiti">万象更新</div></div>
+
+  <div class="couplets">
+    <!-- 上联居右 -->
+    <div class="strip-wrap">
+      <div class="strip"><div class="text" id="shang">龙舞云天阔</div></div>
+      <div class="side">上 联</div>
+    </div>
+    <!-- 下联居左 -->
+    <div class="strip-wrap">
+      <div class="strip"><div class="text" id="xia">马追日月新</div></div>
+      <div class="side">下 联</div>
+    </div>
+  </div>
+
+  <div class="footer" id="counter">第 1 / 16 副</div>
+
+  <button class="fab" id="swapBtn"><span class="dot"></span>换一副</button>
+
+<script>
+  const COUPLETS = [
+    {up:"奋蹄追晓日", down:"昂首笑春风", h:"一马当先"},
+    {up:"新春方上马", down:"福气正接龙", h:"福运相承"},
+    {up:"紫燕裁春至", down:"青骢逐梦飞", h:"春和景明"},
+    {up:"九州和至上", down:"一马勇当先", h:"和谐至上"},
+    {up:"龙舞云天阔", down:"马追日月新", h:"万象更新"},
+    {up:"春风催马步", down:"旭日耀鹏程", h:"前程似锦"},
+    {up:"国梦欣催千里马", down:"春风正染万家梅", h:"盛世欢歌"},
+    {up:"马踏祥云驮福至", down:"花开盛世报春来", h:"马到成功"},
+    {up:"爆竹一声催骏马", down:"梅花万朵接春风", h:"迎春接福"},
+    {up:"马蹄踏雪千家福", down:"燕尾裁春万象新", h:"万象更新"},
+    {up:"紫燕衔春千里绿", down:"赤驹送福万家红", h:"家安福至"},
+    {up:"天增岁月人增寿", down:"春满乾坤福满门", h:"福寿满堂"},
+    {up:"家兴人顺年年好", down:"福旺财旺步步高", h:"步步高升"},
+    {up:"和风拂面千山秀", down:"瑞气盈门万事兴", h:"万事兴隆"},
+    {up:"红梅傲雪辞旧岁", down:"绿柳扶风迎新春", h:"春回大地"},
+    {up:"五湖四海皆春色", down:"万水千山尽得辉", h:"锦绣河山"}
+  ];
+
+  let cur = -1;
+  const $ = id => document.getElementById(id);
+
+  function render(i){
+    const c = COUPLETS[i];
+    $("heiti").textContent = c.h;
+    $("shang").textContent = c.up;
+    $("xia").textContent = c.down;
+    $("counter").textContent = `第 ${i+1} / ${COUPLETS.length} 副`;
+    ["heiti","shang","xia"].forEach(id=>{
+      const el = $(id); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+    });
+  }
+
+  function next(){
+    let n;
+    do { n = Math.floor(Math.random()*COUPLETS.length); } while(n===cur && COUPLETS.length>1);
+    cur = n; render(cur);
+  }
+
+  $("swapBtn").addEventListener("click", next);
+  render(4);
+</script>
+</body>
+</html>

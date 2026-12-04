@@ -1,0 +1,24 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+
+# ---- 本地素材、截图与成品产物（不入库，文件保留在本地）----
+/assets/
+/dist/*.hap
+/dist/*.apk
+
+# ---- 本地部署凭据（不入库）----
+/tools/deploy.local.env
+
+# ---- 本地备份与构建日志 ----
+/backup/
+/dist/build-log*.txt

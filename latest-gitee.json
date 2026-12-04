@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "versionCode": 1000000,
+  "versionName": "1.0.0",
+  "url": "",
+  "size": 134708,
+  "sha256": "12794a0928670de81f9be92f7cda3a775317b8c15f302a2ecacf34ec7d32ffad",
+  "notes": "门联大全 1.0.0：黑底朱红春联展示，横批金字金边、上下联竖排，右下角「换一副」随机切换，内置 16 副新春对联。",
+  "publishedAt": "2026-12-04T16:20:00+08:00"
+}

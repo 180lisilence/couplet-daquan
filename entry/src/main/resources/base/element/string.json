@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "门联大全主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "门联大全"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "门联大全"
+    }
+  ]
+}
