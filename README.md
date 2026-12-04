@@ -8,12 +8,12 @@
 | --- | --- |
 | 市场编号 | 21 |
 | 包名 | `com.yunke.couplet` |
-| versionCode | 1000000 |
-| versionName | 1.0.0 |
+| versionCode | 1000001 |
+| versionName | 1.1.0 |
 | 产物类型 | HarmonyOS HAP（unsigned） |
 | GitHub 仓库 | `180lisilence/couplet-daquan` |
 | Gitee 镜像 | `lcllllllliiiiiii/couplet-daquan` |
-| Release Tag | `v1.0.0` |
+| Release Tag | `v1.1.0` |
 
 ## 目录结构
 
@@ -30,11 +30,14 @@
 │       ├── module.json5
 │       ├── ets/
 │       │   ├── entryability/EntryAbility.ets
+│       │   ├── common/BgmPlayer.ets
 │       │   └── pages/Index.ets
-│       └── resources/base/
-│           ├── element/{string,color}.json
-│           ├── profile/main_pages.json
-│           └── media/           # 春联/福字主题分层图标
+│       └── resources/
+│           ├── base/
+│           │   ├── element/{string,color}.json
+│           │   ├── profile/main_pages.json
+│           │   └── media/           # 春联/福字主题分层图标
+│           └── rawfile/audio/      # 本地循环 BGM（占位合成音 + 素材说明）
 ├── hvigor/hvigor-config.json5
 ├── tools/
 │   ├── build.ps1                # hvigor 构建脚本
@@ -52,7 +55,15 @@
 .\tools\build.ps1 -Mode release
 ```
 
-产物：`dist/Couplet-1.0.0-release-unsigned.hap`（未签名，沿用市场/HAP 运行器既有加载方式）。
+产物：`dist/Couplet-1.1.0-release-unsigned.hap`（未签名，沿用市场/HAP 运行器既有加载方式）。
+
+## 新增：春节背景音乐（v1.1.0）
+
+- 进页面自动起播本地循环 BGM，右上角「音乐开/关」按钮暂停/继续；退页释放播放器并关闭 fd。
+- 走 `AVPlayer` + `fdSrc`（`resourceManager.getRawFd`）播放 HAP 内 `resources/rawfile/audio/` 资源；纯本地播放，不申请网络权限，断网可用。
+- 当前内置 `bgm-01.wav` 为 Python 标准库合成的五声音阶占位垫乐（7.5s / 约 330KB，自有合成、无第三方版权）；音色为电子合成，非地道民乐。
+- 素材替换：放入可商用纯器乐（唢呐/竹笛/锣鼓/琵琶，无人声；CC0 免署名，CC BY 需署名），改 `pages/Index.ets` 中 `bgmFdName`；禁止内置版权人声歌曲。详见 `rawfile/audio/README-素材说明.md`。
+- 失败降级：素材缺失或解码失败时静默进入 error 态，不崩溃；音频实际解码/循环/暂停继续需真机或模拟器实测。
 
 ## 本轮修复（大筛查后）
 
@@ -70,4 +81,5 @@
 - ArkTS 页面尚未在真机/模拟器运行验证；离线双模式构建通过，包内文案、资源表、编译产物校验通过。
 - 市场截图（shots）为空，需真机运行后截取 1–3 张上传 `shots/21_*.png`。
 - 最低 API 26（minAPIVersion 260000026），低于该版本的鸿蒙设备无法安装，需对照目标设备系统版本。
+- BGM 待验：WAV 解码、`loop` 循环、暂停/继续、退页释放与 fd 关闭、音频焦点被来电/其他 App 打断后的表现，需真机/模拟器实测；当前为合成占位音色，后续替换授权春节民乐后需复听。
 - 已知链路限制：市场图标/截图的静态资源 URL 仍由扫描器拼到 8443 域（反代在旧机，本轮不可达）；包体直链已切 8081。Gitee Release 附件匿名直链返回 403（平台防盗链），源码镜像与附件上传均成功，兜底下载走源1 8081 或 GitHub Release。

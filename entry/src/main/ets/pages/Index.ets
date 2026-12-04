@@ -1,3 +1,6 @@
+import { common } from '@kit.AbilityKit';
+import { BgmPlayer, BgmState } from '../common/BgmPlayer';
+
 interface Couplet {
   up: string;
   down: string;
@@ -78,8 +81,44 @@ struct VerticalStrip {
 @Component
 struct Index {
   @State cur: number = 4;
+  @State bgmState: BgmState = 'idle';
   @StorageLink('topSafe') topSafe: number = 0;
   @StorageLink('bottomSafe') bottomSafe: number = 0;
+  private bgm: BgmPlayer | null = null;
+  private ctx: common.UIAbilityContext | null = null;
+  private readonly bgmFdName: string = 'audio/bgm-01.wav';
+
+  aboutToAppear(): void {
+    this.ctx = getContext(this) as common.UIAbilityContext;
+    this.setupBgm();
+  }
+
+  private async setupBgm(): Promise<void> {
+    try {
+      const fd = await this.ctx!.resourceManager.getRawFd(this.bgmFdName);
+      this.bgm = new BgmPlayer({ fd: fd.fd, offset: fd.offset, length: fd.length });
+      this.bgm.onState = (s: BgmState) => {
+        this.bgmState = s;
+      };
+      await this.bgm.start();
+    } catch (err) {
+      this.bgmState = 'error';
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.bgm?.release();
+    this.bgm = null;
+    if (this.ctx) {
+      this.ctx.resourceManager.closeRawFd(this.bgmFdName).catch(() => {
+        // 忽略重复关闭
+      });
+    }
+  }
+
+  private toggleBgm(): void {
+    this.bgm?.toggle();
+  }
 
   private next(): void {
     let n: number = this.cur;
@@ -131,6 +170,24 @@ struct Index {
       .width('100%')
       .height('100%')
       .padding({ left: 30, right: 30 })
+
+      // 右上角音乐开关（叠加顶部安全区）
+      Button({ type: ButtonType.Capsule }) {
+        Row({ space: 6 }) {
+          Text(this.bgmState === 'playing' ? '♪' : '♪̸')
+            .fontSize(16)
+            .fontColor(this.bgmState === 'playing' ? '#f5c26b' : '#6b3034')
+          Text(this.bgmState === 'playing' ? '音乐开' : '音乐关')
+            .fontSize(12)
+            .letterSpacing(1)
+            .fontColor(this.bgmState === 'playing' ? '#f5c26b' : '#6b3034')
+        }
+      }
+      .padding({ left: 14, right: 14, top: 10, bottom: 10 })
+      .border({ width: 1, color: '#7a1418', radius: 18 })
+      .backgroundColor('#150a06')
+      .position({ top: 26 + this.topSafe, right: 22 })
+      .onClick(() => this.toggleBgm())
 
       // 底部计数（居中，叠加底部安全区）
       Text(`第 ${this.cur + 1} / ${COUPLETS.length} 副`)

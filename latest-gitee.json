@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "versionCode": 1000000,
-  "versionName": "1.0.0",
-  "url": "https://gitee.com/lcllllllliiiiiii/couplet-daquan/releases/download/v1.0.0/21_com.yunke.couplet_1000000_1.0.0.hap",
-  "size": 134708,
-  "sha256": "12794a0928670de81f9be92f7cda3a775317b8c15f302a2ecacf34ec7d32ffad",
-  "notes": "门联大全 1.0.0：黑底朱红春联展示，横批金字金边、上下联竖排，右下角「换一副」随机切换，内置 16 副新春对联。",
-  "publishedAt": "2026-12-04T16:20:00+08:00"
+  "versionCode": 1000001,
+  "versionName": "1.1.0",
+  "url": "https://gitee.com/lcllllllliiiiiii/couplet-daquan/releases/download/v1.1.0/21_com.yunke.couplet_1000001_1.1.0.hap",
+  "size": 472875,
+  "sha256": "53465c164c4d99e765dd7c63f0d8c1062057b86798823d4d05a6810ef034cead",
+  "notes": "门联大全 1.1.0：新增本地循环春节背景音乐，进页自动起播，右上角可暂停/继续；内置 16 副新春春联，黑底朱红、上下联竖排展示。",
+  "publishedAt": "2026-12-05T04:53:04+08:00"
 }
