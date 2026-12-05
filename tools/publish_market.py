@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--tags", default="春联,对联,新春")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--register", action="store_true", help="补登 apps.json 兜底条目")
+    ap.add_argument("--direct", default="", help="覆盖清单下载直链（绕开边缘缓存，如 8081 直链）")
     a = ap.parse_args()
 
     if not os.path.isfile(a.hap):
@@ -85,6 +86,7 @@ def main():
         "md5": md5,
         "sha256": sha,
         "signer": "",
+        "direct": a.direct.strip(),
         "category": a.category,
         "platform": "android",
         "tags": tags,
