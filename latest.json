@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "versionCode": 1000001,
-  "versionName": "1.1.0",
-  "url": "https://github.com/180lisilence/couplet-daquan/releases/download/v1.1.0/21_com.yunke.couplet_1000001_1.1.0.hap",
-  "size": 472875,
-  "sha256": "53465c164c4d99e765dd7c63f0d8c1062057b86798823d4d05a6810ef034cead",
-  "notes": "门联大全 1.1.0：新增本地循环春节背景音乐，进页自动起播，右上角可暂停/继续；内置 16 副新春春联，黑底朱红、上下联竖排展示。",
-  "publishedAt": "2026-12-05T04:53:04+08:00"
+  "versionCode": 1000002,
+  "versionName": "1.1.1",
+  "url": "https://github.com/180lisilence/couplet-daquan/releases/download/v1.1.1/21_com.yunke.couplet_1000002_1.1.1.hap",
+  "size": 473075,
+  "sha256": "8ce4237a383a3bd810b8417e3a6590f108450a4e702c124d44ef9c40b61f01dd",
+  "notes": "门联大全 1.1.1：修复背景音乐起播时序（fdSrc 落库后再 prepare），进页自动循环播放，右上角可暂停/继续；内置 16 副新春春联，黑底朱红、上下联竖排。",
+  "publishedAt": "2026-12-05T14:54:11+08:00"
 }

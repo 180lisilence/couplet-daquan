@@ -9,6 +9,12 @@ export type BgmState = 'idle' | 'playing' | 'paused' | 'error';
  * - 纯本地播放，不申请网络权限；
  * - loop 循环；进页自动起播，按钮暂停/继续；退页释放；
  * - 素材缺失或解码失败时静默降级为 error 态，不崩溃。
+ *
+ * 时序说明：fdSrc 赋值与 prepare 在适配层是异步入队的，
+ * 「赋值后立即 prepare」会出现 prepare 先于数据源落库、状态机拒绝 prepare
+ * （current state is not stopped or initialized）。这里改为状态机回调驱动：
+ * fdSrc 落库进入 initialized 后再 prepare，prepared 回调内再 loop + play，
+ * 全程由状态回调串行衔接，不依赖调用方的入队顺序。
  */
 export class BgmPlayer {
   private player: media.AVPlayer | null = null;
@@ -34,16 +40,30 @@ export class BgmPlayer {
     }
     const p: media.AVPlayer = await media.createAVPlayer();
     p.on('stateChange', (state: string) => {
-      if (state === 'prepared') {
-        p.loop = true;
-        p.play();
-        this.emit('playing');
-      } else if (state === 'playing') {
-        this.emit('playing');
-      } else if (state === 'paused') {
-        this.emit('paused');
-      } else if (state === 'error') {
-        this.emit('error');
+      switch (state) {
+        case 'initialized':
+          // 数据源已落库，此时状态机才允许 prepare
+          p.prepare().catch(() => this.emit('error'));
+          break;
+        case 'prepared':
+          p.loop = true;
+          p.play();
+          this.emit('playing');
+          break;
+        case 'playing':
+          this.emit('playing');
+          break;
+        case 'paused':
+          this.emit('paused');
+          break;
+        case 'stopped':
+          this.emit('idle');
+          break;
+        case 'error':
+          this.emit('error');
+          break;
+        default:
+          break;
       }
     });
     p.on('error', (_err: BusinessError) => {
@@ -53,14 +73,13 @@ export class BgmPlayer {
     return p;
   }
 
-  /** 起播：首次走 fdSrc→prepare→prepared 回调内播放；已暂停则继续 */
+  /** 起播：首次只挂 fdSrc，等 initialized 回调驱动 prepare；已暂停则继续 */
   async start(): Promise<void> {
     try {
       const p: media.AVPlayer = await this.ensure();
       if (!this.inited) {
         p.fdSrc = this.fd;
         this.inited = true;
-        await p.prepare();
       } else {
         p.play();
       }
