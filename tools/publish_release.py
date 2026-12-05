@@ -78,6 +78,7 @@ def github_release(token, tag, notes, hap, asset_name):
     else:
         st, rel = http("POST", base + "/releases", token, body={
             "tag_name": tag, "name": tag, "body": notes, "target_commitish": "main",
+            "draft": False, "prerelease": False,
         })
         if st not in (200, 201):
             sys.exit("GitHub 建 Release 失败 %s: %s" % (st, json.dumps(rel, ensure_ascii=False)[:300]))
@@ -104,10 +105,11 @@ def github_release(token, tag, notes, hap, asset_name):
 
 
 def gitee_token():
-    p = subprocess.run(["git", "remote", "get-url", "gitee"],
-                       capture_output=True, text=True)
-    m = re.search(r"https://[^:]+:([^@]+)@", p.stdout)
-    return m.group(1) if m else os.environ.get("GITEE_TOKEN", "")
+    p = subprocess.run(["git", "-C", os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "remote", "get-url", "gitee"],
+        capture_output=True, text=True)
+    pr = urllib.parse.urlparse(p.stdout.strip())
+    return pr.password or os.environ.get("GITEE_TOKEN", "")
 
 
 def gitee_release(token, tag, notes, hap, asset_name):
